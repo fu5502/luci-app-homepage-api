@@ -13,7 +13,7 @@ define Package/luci-app-homepage-api
   CATEGORY:=LuCI
   SUBMENU:=3. Applications
   TITLE:=Homepage OpenWrt widget API helper
-  DEPENDS:=+luci-base +rpcd +uhttpd
+  DEPENDS:=
   PKGARCH:=all
 endef
 

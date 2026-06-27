@@ -21,6 +21,16 @@ The plugin is based on the manual flow from the referenced article:
 
 ## Build
 
+Runtime requirements on the router:
+
+- `luci-base`
+- `rpcd`
+- `uhttpd`
+
+They are present on normal LuCI-enabled OpenWrt/ImmortalWrt systems. The package
+does not force these dependencies during CI builds so GitHub Actions can produce
+the small plugin artifact without recursively compiling the LuCI stack.
+
 Copy this directory into an OpenWrt or ImmortalWrt build tree:
 
 ```sh
