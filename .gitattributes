@@ -1,0 +1,13 @@
+* text=auto
+
+Makefile text eol=lf
+*.sh text eol=lf
+root/etc/init.d/* text eol=lf
+root/etc/uci-defaults/* text eol=lf
+root/usr/libexec/*/* text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.ps1 text eol=crlf

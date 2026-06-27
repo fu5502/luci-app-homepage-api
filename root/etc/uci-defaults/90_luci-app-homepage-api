@@ -1,0 +1,20 @@
+#!/bin/sh
+
+uci -q get ucitrack.homepage_api >/dev/null || uci set ucitrack.homepage_api=homepage_api
+uci -q set ucitrack.homepage_api.init='homepage-api'
+uci -q commit ucitrack
+
+section="$(uci -q show rpcd | sed -n "s/^rpcd\.\(@login\[[0-9]\+\]\)\.username='homepage'$/\1/p" | head -n 1)"
+if [ -n "$section" ]; then
+	hash="$(uci -q get "rpcd.$section.password")"
+	if [ -n "$hash" ]; then
+		uci -q set homepage_api.main.enabled='1'
+		uci -q set homepage_api.main.username='homepage'
+		uci -q set homepage_api.main.password_hash="$hash"
+		uci -q commit homepage_api
+	fi
+fi
+
+[ -x /usr/libexec/homepage-api/apply ] && /usr/libexec/homepage-api/apply >/dev/null 2>&1
+
+exit 0

@@ -1,0 +1,106 @@
+#!/bin/sh
+
+CONFIG="homepage_api"
+SECTION="main"
+ACL_FILE="/usr/share/rpcd/acl.d/homepage.json"
+MODE="$1"
+
+json_name() {
+	printf '%s' "$1" | sed 's/[^A-Za-z0-9_.-]//g'
+}
+
+find_rpcd_login() {
+	local user="$1"
+	uci -q show rpcd | sed -n "s/^rpcd\.\(@login\[[0-9]\+\]\)\.username='$user'$/\1/p" | head -n 1
+}
+
+delete_rpcd_login() {
+	local user="$1"
+	local section
+
+	for section in $(uci -q show rpcd | sed -n "s/^rpcd\.\(@login\[[0-9]\+\]\)\.username='$user'$/\1/p"); do
+		uci -q delete "rpcd.$section"
+	done
+}
+
+write_acl() {
+	local lan="$1"
+	local include_wan="$2"
+	local include_wan6="$3"
+	local tmp="${ACL_FILE}.tmp"
+
+	lan="$(json_name "$lan")"
+	[ -n "$lan" ] || lan="lan"
+
+	{
+		echo '{'
+		echo '  "homepage": {'
+		echo '    "description": "Homepage widget read-only API",'
+		echo '    "read": {'
+		echo '      "ubus": {'
+		echo '        "network.interface": ["dump"],'
+		echo "        \"network.interface.${lan}\": [\"status\"],"
+		if [ "$include_wan" = "1" ]; then
+			echo '        "network.interface.wan": ["status"],'
+		fi
+		if [ "$include_wan6" = "1" ]; then
+			echo '        "network.interface.wan6": ["status"],'
+		fi
+		echo '        "network.device": ["status"],'
+		echo '        "system": ["info", "board"]'
+		echo '      }'
+		echo '    }'
+		echo '  }'
+		echo '}'
+	} > "$tmp" && mv "$tmp" "$ACL_FILE"
+}
+
+restart_rpcd() {
+	/etc/init.d/rpcd restart >/dev/null 2>&1 || true
+}
+
+enabled="$(uci -q get "$CONFIG.$SECTION.enabled")"
+username="$(uci -q get "$CONFIG.$SECTION.username")"
+password="$(uci -q get "$CONFIG.$SECTION.password")"
+password_hash="$(uci -q get "$CONFIG.$SECTION.password_hash")"
+lan_interface="$(uci -q get "$CONFIG.$SECTION.lan_interface")"
+include_wan="$(uci -q get "$CONFIG.$SECTION.include_wan")"
+include_wan6="$(uci -q get "$CONFIG.$SECTION.include_wan6")"
+
+username="$(json_name "${username:-homepage}")"
+[ -n "$username" ] || username="homepage"
+
+if [ "$MODE" = "disable" ] || [ "$enabled" != "1" ]; then
+	delete_rpcd_login "$username"
+	rm -f "$ACL_FILE"
+	uci -q commit rpcd
+	restart_rpcd
+	exit 0
+fi
+
+if [ -n "$password" ]; then
+	password_hash="$(uhttpd -m "$password")"
+	uci -q set "$CONFIG.$SECTION.password_hash=$password_hash"
+	uci -q delete "$CONFIG.$SECTION.password"
+	uci -q commit "$CONFIG"
+fi
+
+if [ -z "$password_hash" ]; then
+	echo "homepage-api: set a password in LuCI or set $CONFIG.$SECTION.password_hash first" >&2
+	exit 1
+fi
+
+write_acl "$lan_interface" "$include_wan" "$include_wan6"
+
+login_section="$(find_rpcd_login "$username")"
+if [ -z "$login_section" ]; then
+	login_section="$(uci add rpcd login)"
+fi
+
+uci -q set "rpcd.$login_section.username=$username"
+uci -q set "rpcd.$login_section.password=$password_hash"
+uci -q delete "rpcd.$login_section.read"
+uci -q add_list "rpcd.$login_section.read=homepage"
+uci -q commit rpcd
+
+restart_rpcd

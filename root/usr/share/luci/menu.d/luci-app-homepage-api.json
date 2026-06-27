@@ -1,0 +1,13 @@
+{
+  "admin/services/homepage-api": {
+    "title": "Homepage API",
+    "order": 85,
+    "action": {
+      "type": "view",
+      "path": "homepage-api/config"
+    },
+    "depends": {
+      "acl": [ "luci-app-homepage-api" ]
+    }
+  }
+}
