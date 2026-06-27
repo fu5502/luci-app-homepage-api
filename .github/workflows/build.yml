@@ -11,6 +11,9 @@ on:
     paths:
       - "**"
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -62,8 +65,22 @@ jobs:
           test "$(find artifacts -type f | wc -l)" -gt 0
           sha256sum artifacts/* > artifacts/SHA256SUMS.txt
 
-      - name: Upload package
-        uses: actions/upload-artifact@v4
-        with:
-          name: luci-app-homepage-api-package
-          path: artifacts/*
+      - name: Publish packages branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin packages || true
+          rm -rf "$RUNNER_TEMP/packages-branch"
+          if git show-ref --verify --quiet refs/remotes/origin/packages; then
+            git worktree add "$RUNNER_TEMP/packages-branch" origin/packages
+            cd "$RUNNER_TEMP/packages-branch"
+            git checkout -B packages
+          else
+            git worktree add -b packages "$RUNNER_TEMP/packages-branch"
+            cd "$RUNNER_TEMP/packages-branch"
+          fi
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp "$GITHUB_WORKSPACE"/artifacts/* .
+          git add .
+          git commit -m "Build package for ${GITHUB_SHA}" || exit 0
+          git push origin packages
