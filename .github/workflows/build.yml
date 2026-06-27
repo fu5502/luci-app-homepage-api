@@ -49,13 +49,11 @@ jobs:
 
       - name: Configure
         working-directory: ${{ runner.temp }}/sdk
-        run: |
-          echo 'CONFIG_PACKAGE_luci-app-homepage-api=m' >> .config
-          make defconfig
+        run: make defconfig
 
       - name: Build package
         working-directory: ${{ runner.temp }}/sdk
-        run: make package/luci-app-homepage-api/compile V=s
+        run: make package/luci-app-homepage-api/compile V=s -j"$(nproc)"
 
       - name: Collect artifacts
         run: |
