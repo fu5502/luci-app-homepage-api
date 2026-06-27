@@ -67,7 +67,45 @@ jobs:
           test "$(find artifacts -type f | wc -l)" -gt 0
           sha256sum artifacts/* > artifacts/SHA256SUMS.txt
 
+      - name: Prepare release metadata
+        run: |
+          pkg_version="$(awk -F:= '/^PKG_VERSION:=/ { print $2 }' Makefile)"
+          pkg_release="$(awk -F:= '/^PKG_RELEASE:=/ { print $2 }' Makefile)"
+          short_sha="$(printf '%.7s' "$GITHUB_SHA")"
+          tag_name="v${pkg_version}-r${pkg_release}-${short_sha}"
+          release_name="luci-app-homepage-api ${pkg_version}-r${pkg_release} (${short_sha})"
+
+          {
+            echo "RELEASE_TAG=${tag_name}"
+            echo "RELEASE_NAME=${release_name}"
+          } >> "$GITHUB_ENV"
+
+          {
+            echo "Built from ${GITHUB_SHA}"
+            echo
+            echo "SDK:"
+            echo "${SDK_URL}"
+            echo
+            echo "Files:"
+            for file in artifacts/*; do
+              echo "- $(basename "$file")"
+            done
+          } > "$RUNNER_TEMP/release-notes.md"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" artifacts/* --clobber
+          else
+            gh release create "$RELEASE_TAG" artifacts/* \
+              --title "$RELEASE_NAME" \
+              --notes-file "$RUNNER_TEMP/release-notes.md"
+          fi
+
       - name: Publish packages branch
+        continue-on-error: true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
