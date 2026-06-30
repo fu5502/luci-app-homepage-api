@@ -11,7 +11,7 @@ return view.extend({
 	render: function() {
 		var m, s, o;
 
-		m = new form.Map('homepage_api', _('Homepage API'),
+		m = new form.Map('homepage_api', _('Homepage 接口'),
 			_('为 Homepage 的 OpenWrt 组件配置只读 rpcd 用户。保存并应用后会写入 rpcd ACL 并重启 rpcd。'));
 
 		s = m.section(form.NamedSection, 'main', 'service', _('API 用户'));
