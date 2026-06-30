@@ -1,1 +1,1 @@
-c7e904c28700469a60a39b7e6b13090bce10d6ac5258902380b7a73fd083382f  artifacts/luci-app-homepage-api-1.1.0-r2.apk
+2896cc8d8c8ac11baeaec5a00b89d8d11ddd0879be452df70c776f5e1ee2acfe  artifacts/luci-app-homepage-api-1.1.0-r3.apk
