@@ -35,4 +35,4 @@ rm -f /tmp/luci-indexcache
 Invoke-Logged -Command (@("ssh") + $sshOptions + @($sshTarget, $remote))
 
 Write-Host ""
-Write-Host "Installed. Open LuCI: Services -> Homepage API"
+Write-Host "安装完成。请打开 LuCI：服务 -> Homepage 接口"

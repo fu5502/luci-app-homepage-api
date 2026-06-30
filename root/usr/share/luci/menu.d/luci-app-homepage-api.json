@@ -1,6 +1,6 @@
 {
   "admin/services/homepage-api": {
-    "title": "Homepage API",
+    "title": "Homepage 接口",
     "order": 85,
     "action": {
       "type": "view",

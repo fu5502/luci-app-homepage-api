@@ -12,58 +12,58 @@ return view.extend({
 		var m, s, o;
 
 		m = new form.Map('homepage_api', _('Homepage API'),
-			_('Configure a read-only rpcd user for the Homepage OpenWrt widget. Save & Apply writes the rpcd ACL and restarts rpcd.'));
+			_('为 Homepage 的 OpenWrt 组件配置只读 rpcd 用户。保存并应用后会写入 rpcd ACL 并重启 rpcd。'));
 
-		s = m.section(form.NamedSection, 'main', 'service', _('API user'));
+		s = m.section(form.NamedSection, 'main', 'service', _('API 用户'));
 		s.anonymous = true;
 
-		o = s.option(form.Flag, 'enabled', _('Enable'));
+		o = s.option(form.Flag, 'enabled', _('启用'));
 		o.rmempty = false;
 
-		o = s.option(form.Value, 'username', _('Username'));
+		o = s.option(form.Value, 'username', _('用户名'));
 		o.placeholder = 'homepage';
 		o.datatype = 'uciname';
 		o.rmempty = false;
 
-		o = s.option(form.Value, 'password', _('New password'));
+		o = s.option(form.Value, 'password', _('新密码'));
 		o.password = true;
 		o.rmempty = true;
-		o.description = _('Set this once, then Save & Apply. The plugin stores only the generated password hash.');
+		o.description = _('只需要设置一次，然后点击保存并应用。插件只会保存生成后的密码哈希。');
 
-		o = s.option(form.Value, 'password_hash', _('Password hash'));
+		o = s.option(form.Value, 'password_hash', _('密码哈希'));
 		o.readonly = true;
 		o.rmempty = true;
-		o.description = _('Generated with uhttpd -m. Leave this field unchanged unless you know what you are doing.');
+		o.description = _('由 uhttpd -m 生成。除非你明确知道自己在做什么，否则请保持此字段不变。');
 
-		o = s.option(form.Value, 'lan_interface', _('LAN ubus interface'));
+		o = s.option(form.Value, 'lan_interface', _('LAN ubus 接口'));
 		o.placeholder = 'lan';
 		o.datatype = 'uciname';
 		o.rmempty = false;
-		o.description = _('Usually lan. The generated ACL grants network.interface.NAME.status.');
+		o.description = _('通常为 lan。生成的 ACL 会授权 network.interface.NAME.status。');
 
-		o = s.option(form.Flag, 'include_wan', _('Include WAN status'));
+		o = s.option(form.Flag, 'include_wan', _('包含 WAN 状态'));
 		o.default = '1';
 		o.rmempty = false;
-		o.description = _('Also grant network.interface.wan.status for dashboards that show WAN data.');
+		o.description = _('同时授权 network.interface.wan.status，供需要显示 WAN 数据的仪表盘使用。');
 
-		o = s.option(form.Flag, 'include_wan6', _('Include WAN6 status'));
+		o = s.option(form.Flag, 'include_wan6', _('包含 WAN6 状态'));
 		o.default = '1';
 		o.rmempty = false;
-		o.description = _('Also grant network.interface.wan6.status for IPv6 dashboard data.');
+		o.description = _('同时授权 network.interface.wan6.status，供需要显示 IPv6 数据的仪表盘使用。');
 
-		o = s.option(form.Value, 'homepage_url', _('Router URL'));
+		o = s.option(form.Value, 'homepage_url', _('路由器 URL'));
 		o.placeholder = 'http://192.168.99.251';
 		o.rmempty = false;
 
-		o = s.option(form.Value, 'widget_interface', _('Homepage interfaceName'));
+		o = s.option(form.Value, 'widget_interface', _('Homepage 接口名'));
 		o.placeholder = 'br-lan';
 		o.rmempty = false;
 
-		o = s.option(form.Value, 'description', _('Homepage description'));
+		o = s.option(form.Value, 'description', _('Homepage 描述'));
 		o.placeholder = 'ImmortalWrt';
 		o.rmempty = true;
 
-		o = s.option(form.DummyValue, '_snippet', _('Homepage services.yaml'));
+		o = s.option(form.DummyValue, '_snippet', _('Homepage services.yaml 配置片段'));
 		o.rawhtml = true;
 		o.cfgvalue = function(section_id) {
 			var url = uci.get('homepage_api', section_id, 'homepage_url') || 'http://192.168.99.251';
@@ -80,7 +80,7 @@ return view.extend({
 				'      type: openwrt',
 				'      url: ' + url,
 				'      username: ' + username,
-				'      password: "the password you set above"',
+				'      password: "上面设置的新密码"',
 				'      interfaceName: ' + iface
 			].join('\n');
 

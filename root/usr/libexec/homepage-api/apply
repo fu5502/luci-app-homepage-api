@@ -35,7 +35,7 @@ write_acl() {
 	{
 		echo '{'
 		echo '  "homepage": {'
-		echo '    "description": "Homepage widget read-only API",'
+		echo '    "description": "Homepage 组件只读 API",'
 		echo '    "read": {'
 		echo '      "ubus": {'
 		echo '        "network.interface": ["dump"],'
@@ -86,7 +86,7 @@ if [ -n "$password" ]; then
 fi
 
 if [ -z "$password_hash" ]; then
-	echo "homepage-api: set a password in LuCI or set $CONFIG.$SECTION.password_hash first" >&2
+	echo "homepage-api: 请先在 LuCI 中设置密码，或设置 $CONFIG.$SECTION.password_hash" >&2
 	exit 1
 fi
 

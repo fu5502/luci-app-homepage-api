@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-homepage-api
 PKG_VERSION:=1.1.0
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 PKG_LICENSE:=MIT
 PKG_MAINTAINER:=fu5502
 
@@ -12,13 +12,13 @@ define Package/luci-app-homepage-api
   SECTION:=luci
   CATEGORY:=LuCI
   SUBMENU:=3. Applications
-  TITLE:=Homepage OpenWrt widget API helper
+  TITLE:=Homepage OpenWrt 组件 API 助手
   DEPENDS:=
   PKGARCH:=all
 endef
 
 define Package/luci-app-homepage-api/description
-  Configure a read-only rpcd user and ACL for the Homepage OpenWrt widget.
+  为 Homepage 的 OpenWrt 组件配置只读 rpcd 用户和 ACL。
 endef
 
 define Package/luci-app-homepage-api/conffiles
